@@ -1,3 +1,19 @@
+<div align="center">
+
+<img src="release/branding/icon-play-512.png" alt="safeKor 앱 아이콘" width="96">
+
+<h2>safeKor</h2>
+
+<p>주변 대피소 확인부터 오프라인 행동요령, 가족 만남 계획까지. 평소에 준비하세요.</p>
+
+<a href="https://play.google.com/store/apps/details?id=kr.safekor.app"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/ko_badge_web_generic.png" alt="Google Play에서 다운로드" height="80"></a>
+
+<p><sub>Android 무료 · 회원가입 없음 · 아이폰은 <a href="https://safe-korea-shelter-api.trovapp.workers.dev/intro/">웹앱</a>으로 이용</sub></p>
+
+</div>
+
+---
+
 # SAFE KOREA MVP
 
 대한민국 시민을 위한 한국어 오프라인 비상 대비 Flutter MVP입니다. **정부기관 앱이 아닌 민간 대피 대비 앱입니다.** Android에는 사용자가 동의한 시스템 민방공 알림 연결 실험 기능을 추가했습니다. iPhone Apple Web Push와 Oracle 정부 API 정상 조회·Cloudflare 서명 전송을 검증했습니다. 분류·지연·실제 기기 전달 검증이 남아 실제 경보 발송은 비활성입니다. 실기기 재난문자 연계 검증도 남아 있습니다. 모의 화면에는 항상 `훈련 / 테스트`가 표시됩니다.
