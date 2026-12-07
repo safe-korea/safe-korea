@@ -21,8 +21,13 @@ const preparednessItems = <String, String>{
 };
 
 class ReadinessScreen extends StatefulWidget {
-  const ReadinessScreen({super.key, this.store});
+  const ReadinessScreen({super.key, this.store, this.adsAllowed = false});
   final LocalStore? store;
+
+  /// True only for the everyday readiness tab. Opened from the drill screen
+  /// or the offline hub it stays false, so the family plan it leads to has
+  /// no ad.
+  final bool adsAllowed;
   @override
   State<ReadinessScreen> createState() => _ReadinessScreenState();
 }
@@ -185,7 +190,7 @@ class _ReadinessScreenState extends State<ReadinessScreen> {
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute<void>(
-              builder: (_) => const FamilyScreen(showBanner: true),
+              builder: (_) => FamilyScreen(showBanner: widget.adsAllowed),
             ),
           ),
         ),

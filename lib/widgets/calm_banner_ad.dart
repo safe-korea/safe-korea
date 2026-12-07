@@ -33,6 +33,39 @@ class AdPrivacyOptions {
   static Future<void> Function()? open;
 }
 
+/// Marks an emergency page (alert response, drill, first-run alert preview,
+/// alert guide, after arrival, notification test). While any is mounted the
+/// ad consent form is not shown over it. Adds nothing to layout.
+class AdQuietZone extends StatefulWidget {
+  const AdQuietZone({super.key, required this.child});
+  final Widget child;
+
+  static int _mounted = 0;
+
+  /// True while an emergency page is on screen or in the route stack.
+  static bool get active => _mounted > 0;
+
+  @override
+  State<AdQuietZone> createState() => _AdQuietZoneState();
+}
+
+class _AdQuietZoneState extends State<AdQuietZone> {
+  @override
+  void initState() {
+    super.initState();
+    AdQuietZone._mounted++;
+  }
+
+  @override
+  void dispose() {
+    AdQuietZone._mounted--;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 /// Bottom banner for everyday screens only (home, shelters, readiness,
 /// family plan, saved shelters). Never place it on alert response, drill,
 /// guideline or full-screen map pages.

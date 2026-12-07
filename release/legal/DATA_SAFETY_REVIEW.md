@@ -6,9 +6,9 @@
 
 | 유형 | 수집 / 공유 | 일시 처리만 | 선택 여부 | 수집과 공유 목적 |
 |---|---|---|---|---|
-| 대략적인 위치 | 모두 | 아니요 | 필수 | 앱 기능·사기 예방/보안/규정 준수 |
+| 대략적인 위치 | 모두 | 아니요 | 필수 | 앱 기능·광고 또는 마케팅·사기 예방/보안/규정 준수 |
 | 정확한 위치 | 모두 | 아니요 | 선택 | 앱 기능 |
-| 앱 상호작용 | 모두 | 아니요 | 필수 | 앱 기능·애널리틱스·사기 예방/보안/규정 준수 |
+| 앱 상호작용 | 모두 | 아니요 | 필수 | 앱 기능·애널리틱스·광고 또는 마케팅·사기 예방/보안/규정 준수 |
 | 진단 | 모두 | 아니요 | 필수 | 앱 기능·애널리틱스·사기 예방/보안/규정 준수 |
 | 기기 또는 기타 ID | 모두 | 아니요 | 필수 | 앱 기능·광고 또는 마케팅·애널리틱스·사기 예방/보안/규정 준수 |
 
@@ -31,9 +31,12 @@
 
 **Google AdMob 광고: 광고 ID 등 기기 식별자를 광고 제공·측정에 사용합니다.** `google_mobile_ads` 9.2.0(Google Mobile Ads SDK)이 Android 앱에 들어갑니다. SDK가 `com.google.android.gms.permission.AD_ID` 권한을 매니페스트에 병합하므로 Play Console의 ‘광고 ID’ 신고는 **예(광고·애널리틱스 목적)**로 바꿔야 합니다.
 
+- 병합되는 권한(빌드 산출물의 병합 매니페스트에서 확인): `com.google.android.gms.permission.AD_ID`, Android Privacy Sandbox용 `android.permission.ACCESS_ADSERVICES_AD_ID`·`ACCESS_ADSERVICES_ATTRIBUTION`·`ACCESS_ADSERVICES_TOPICS`, 그리고 `ACCESS_NETWORK_STATE`·`WAKE_LOCK` 등 SDK 동작 권한. 모두 설치 시 부여되는 일반 권한이라 실행 중 권한 요청 창은 없습니다. ADSERVICES 권한은 Android 13 이상 기기의 Privacy Sandbox(광고 ID 대체·광고 기여 측정·관심 주제) API에 Google SDK가 접근할 수 있게 하며, 사용자는 기기 설정의 ‘광고 개인 정보 보호’에서 끌 수 있습니다. 앱 코드는 이 API를 직접 호출하지 않습니다.
+- 연령·콘텐츠 설정: 앱에 연령 확인이 없고 Play 타깃 연령에 13–15세가 포함되므로 모든 광고 요청에 `RequestConfiguration(ageRestrictedTreatment: teen, maxAdContentRating: G)`를 적용합니다. 구글 문서상 `tagForUnderAgeOfConsent`·`tagForChildDirectedTreatment`는 deprecated이며 `ageRestrictedTreatment`로 대체됩니다. 13세 미만 대상 앱이 아니므로 `child`는 쓰지 않습니다. 광고 등급 G는 콘텐츠 등급(한국 3세 이상)과 재난 대비 화면 옆이라는 맥락에 맞춘 선택입니다. 법적 적합성 판단을 대신하지 않습니다.
+
 - 표시 위치: 홈·대피소·나의 준비 탭, 그리고 평소 진입점에서 연 가족 만남 장소·저장한 대피소 화면의 하단 적응형 배너 1개. 경보 대응·모의 훈련·행동강령·도착 후·경보 안내·알림 테스트·첫 실행 경보 미리보기·시스템 경보 연결·지도 전체 화면에는 넣지 않습니다. 경보를 받은 뒤 대응 화면에서 연 대피소 화면과 최근 경보가 있는 동안의 홈에도 표시하지 않습니다. 전면·보상형·앱 오프닝 광고는 없습니다.
 - Google Play 유형 매핑(Google AdMob 공개 안내 기준): 기기 또는 기타 ID(광고 ID) — 광고 또는 마케팅·애널리틱스·사기 예방; 앱 상호작용(광고 노출·클릭) — 광고·애널리틱스; 진단(SDK 성능·오류) — 애널리틱스; 대략적인 위치(IP 기반) — 광고·사기 예방. 모두 수집·공유이며 전송은 HTTPS입니다. 기존 표의 유형에 목적만 추가되고 새 유형은 생기지 않는다고 판단했으나 콘솔 저장 전 Google의 최신 [AdMob 데이터 공개 안내](https://developers.google.com/admob/android/privacy/play-data-disclosure)와 다시 대조합니다.
-- 동의: Google UMP로 동의 정보를 갱신하고 필요한 지역에서만 동의 양식을 띄웁니다. `canRequestAds()`가 거짓이면 SDK 초기화와 광고 요청을 하지 않습니다. 경보가 최근에 수신된 상태면 동의 양식을 띄우지 않습니다. 개인정보 옵션이 필요한 경우 ‘데이터와 권한’ 화면에 ‘광고 개인정보 설정’이 나타납니다.
+- 동의: Google UMP로 동의 정보를 갱신하고 필요한 지역에서만 동의 양식을 띄웁니다. `canRequestAds()`가 거짓이면 앱 코드는 `MobileAds.initialize()`를 호출하지 않고 광고도 요청하지 않습니다. 다만 Android SDK의 `MobileAdsInitProvider`(ContentProvider)는 동의와 무관하게 앱 프로세스 시작 시 자동으로 실행되므로, ‘동의 전에는 SDK가 전혀 동작하지 않는다’고 표현하지 않습니다. 경보가 최근에 수신된 상태이거나 경보 대응·훈련·첫 실행 경보 미리보기·경보 안내·도착 후·알림 테스트 화면이 열려 있으면 동의 양식을 띄우지 않으며, 양식을 불러온 직후 표시 직전에 한 번 더 확인합니다. 개인정보 옵션이 필요한 경우 ‘데이터와 권한’ 화면에 ‘광고 개인정보 설정’이 나타납니다.
 - 디버그·프로필 빌드와 테스트는 Google 공식 테스트 배너 ID를 쓰고, 실제 광고 단위 ID는 release 빌드에서만 씁니다. iPhone PWA·iOS 앱에는 광고가 없습니다.
 - 운영자는 가족 계획·저장한 대피소·사진·GPS 좌표를 광고 목적으로 Google에 보내지 않습니다. Google의 처리·보관은 Google 정책을 따르며, 운영자가 그 로그를 조회·삭제할 수 없습니다.
 - 공개 정책: `workers/shelters/public/privacy.html`에 ‘Android 광고(Google AdMob)’ 항목을 추가했습니다(최종 수정일 2026-12-07). 서버 배포는 이 변경에 포함하지 않으며, 빌드 8 제출 전에 배포와 공개 페이지 반영을 확인해야 합니다.

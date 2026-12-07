@@ -120,7 +120,9 @@ class HomeScreen extends StatelessWidget {
         _shortcut(
           icon: Icons.backpack_outlined,
           title: '비상배낭 체크리스트',
-          onTap: onReadiness ?? () => _open(context, const ReadinessScreen()),
+          onTap:
+              onReadiness ??
+              () => _open(context, const ReadinessScreen(adsAllowed: true)),
         ),
         const Text(
           '이 기기에 저장한 내용 · 인터넷 없이 확인',

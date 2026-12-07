@@ -17,7 +17,7 @@
 | iOS 릴리스 | --release --no-codesign 빌드. 최소 iOS 15.0, 실제 배포용 인증서/프로비저닝 미적용 |
 | Android 16KB | AAB의 arm64-v8a/x86_64 공유 라이브러리 7개의 ELF LOAD 정렬 검사 통과. 실제 16KB 기기 실행과 생성 APK ZIP 정렬은 별도 |
 | 오프라인 핵심 | Android API 36 에뮬레이터 비행기 모드 활성화 및 외부 HTTPS 요청 실패 확인 후 훈련·동봉 행동요령·격리 SQLite 저장/재열기/준비물 체크 통과. 이전 연결 상태 복원 |
-| 권한 | 릴리스 Android에 위치·인터넷·알림·진동 및 내부 receiver 권한. 백그라운드 위치/카메라/전체 사진 접근/광고 ID 권한 없음. iOS 위치는 사용 중 요청, 알림 자동 권한 요청 없음 |
+| 권한 | 릴리스 Android에 위치·인터넷·알림·진동 및 내부 receiver 권한. 백그라운드 위치/카메라/전체 사진 접근 권한 없음. 빌드 8부터 AdMob SDK가 광고 ID(`com.google.android.gms.permission.AD_ID`)와 Privacy Sandbox(`ACCESS_ADSERVICES_AD_ID`·`ATTRIBUTION`·`TOPICS`) 권한을 병합하므로 Play 광고 포함·광고 ID 신고를 ‘예’로 갱신. iOS 위치는 사용 중 요청, 알림 자동 권한 요청 없음 |
 | 미완료 판매 기능 | 제휴 판매처 없는 비상용품 미리보기 진입은 debug에서만 노출. 릴리스에서는 제거, 체크리스트/라디오는 유지 |
 
 ## Android 공개 출시 전에 해결할 항목

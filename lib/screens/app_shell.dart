@@ -60,7 +60,7 @@ class _AppShellState extends State<AppShell> {
       _pages[index] ??= switch (index) {
         1 => const SheltersScreen(adsAllowed: true),
         2 => const GuidelinesScreen(),
-        3 => const ReadinessScreen(),
+        3 => const ReadinessScreen(adsAllowed: true),
         _ => _pages[0]!,
       };
       _selected = index;

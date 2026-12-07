@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../widgets/calm_banner_ad.dart';
+import 'ad_consent_flow.dart';
 
 /// AdMob identifiers (public, not secrets). The app ID lives in
 /// AndroidManifest.xml.
@@ -21,42 +22,55 @@ class AdUnits {
 /// Starts consent (UMP) and the ads SDK on Android only. Call after the first
 /// frame; it never throws and never blocks the caller.
 ///
-/// [alertActive] is checked before showing the consent form, so the form is
-/// not put over an alert response.
+/// The consent form is never shown while a received alert is recent
+/// ([alertActive]) or an emergency page is mounted ([AdQuietZone]); both are
+/// checked again right before the form appears.
+///
+/// Note: the Android SDK's MobileAdsInitProvider still starts with the app
+/// process. Without consent this code makes no `initialize()` call and no ad
+/// request.
 void startAds({required bool Function() alertActive}) {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
   CalmBannerAd.source = _AdmobBannerSource();
-  unawaited(_AdmobSetup.run(alertActive).catchError((Object _) {}));
+  unawaited(
+    _AdmobSetup.run(() => alertActive() || AdQuietZone.active)
+        .catchError((Object _) {}),
+  );
 }
+
+/// Age and content settings for every ad request.
+///
+/// safeKor has no age gate and its Play target ages include 13–15, so every
+/// request is treated as possibly from a teen: `ageRestrictedTreatment.teen`
+/// replaces the deprecated `tagForUnderAgeOfConsent`. The app is not
+/// child-directed (no under-13 target), so `child` is not used. Ads are
+/// limited to rating G because they sit next to emergency preparedness
+/// content.
+RequestConfiguration adRequestConfiguration() => RequestConfiguration(
+  ageRestrictedTreatment: AgeRestrictedTreatment.teen,
+  maxAdContentRating: MaxAdContentRating.g,
+);
 
 class _AdmobSetup {
   static final ready = Completer<bool>();
   static bool _started = false;
 
-  static Future<void> run(bool Function() alertActive) async {
+  static Future<void> run(bool Function() emergencyVisible) async {
     if (_started) return;
     _started = true;
     try {
-      final updated = Completer<void>();
-      ConsentInformation.instance.requestConsentInfoUpdate(
-        ConsentRequestParameters(),
-        () => updated.complete(),
-        (FormError _) => updated.complete(),
+      final allowed = await collectAdConsent(
+        _UmpGateway(),
+        emergencyVisible: emergencyVisible,
       );
-      await updated.future;
-      if (!alertActive()) {
-        final dismissed = Completer<void>();
-        await ConsentForm.loadAndShowConsentFormIfRequired(
-          (FormError? _) => dismissed.complete(),
-        );
-        await dismissed.future;
-      }
       await _refreshPrivacyOptions();
-      // A previous session's consent still counts if this update failed.
-      if (!await ConsentInformation.instance.canRequestAds()) {
+      if (!allowed) {
         _finish(false);
         return;
       }
+      await MobileAds.instance.updateRequestConfiguration(
+        adRequestConfiguration(),
+      );
       await MobileAds.instance.initialize();
       _finish(true);
     } catch (_) {
@@ -81,6 +95,56 @@ class _AdmobSetup {
   static void _finish(bool value) {
     if (!ready.isCompleted) ready.complete(value);
   }
+}
+
+class _UmpGateway implements ConsentGateway {
+  final _info = ConsentInformation.instance;
+
+  @override
+  Future<void> requestUpdate() {
+    final done = Completer<void>();
+    _info.requestConsentInfoUpdate(
+      ConsentRequestParameters(),
+      () => done.complete(),
+      (FormError _) => done.complete(),
+    );
+    return done.future;
+  }
+
+  @override
+  Future<bool> formRequired() async =>
+      await _info.isConsentFormAvailable() &&
+      await _info.getConsentStatus() == ConsentStatus.required;
+
+  @override
+  Future<ConsentFormHandle?> loadForm() {
+    final result = Completer<ConsentFormHandle?>();
+    ConsentForm.loadConsentForm(
+      (form) => result.complete(_UmpForm(form)),
+      (FormError _) => result.complete(null),
+    );
+    return result.future;
+  }
+
+  @override
+  Future<bool> canRequestAds() => _info.canRequestAds();
+}
+
+class _UmpForm implements ConsentFormHandle {
+  _UmpForm(this._form);
+  final ConsentForm _form;
+
+  @override
+  Future<void> show() {
+    final dismissed = Completer<void>();
+    _form.show((FormError? _) {
+      if (!dismissed.isCompleted) dismissed.complete();
+    });
+    return dismissed.future;
+  }
+
+  @override
+  void dispose() => unawaited(_form.dispose());
 }
 
 class _AdmobBannerSource implements BannerAdSource {

@@ -9,7 +9,11 @@ import 'package:safe_korea/screens/after_arrival_screen.dart';
 import 'package:safe_korea/screens/alert_guide_screen.dart';
 import 'package:safe_korea/screens/alert_preview_onboarding.dart';
 import 'package:safe_korea/screens/civil_alert_screen.dart';
+import 'package:safe_korea/screens/data_permissions_screen.dart';
 import 'package:safe_korea/screens/drill_screen.dart';
+import 'package:safe_korea/screens/offline_hub_screen.dart';
+import 'package:safe_korea/screens/shelters_screen.dart';
+import 'package:safe_korea/services/ad_consent_flow.dart';
 import 'package:safe_korea/screens/family_screen.dart';
 import 'package:safe_korea/screens/guidelines_screen.dart';
 import 'package:safe_korea/screens/notification_test_screen.dart';
@@ -239,6 +243,245 @@ void main() {
       });
     }
   });
+
+  group('real button paths', () {
+    // Emergency pages animate forever, so step frames instead of settling.
+    Future<void> go(WidgetTester tester, String label) async {
+      final target = find.textContaining(label).last;
+      await tester.ensureVisible(target);
+      await tester.pump();
+      await tester.tap(target);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    void noBanner() => expect(find.byType(CalmBannerAd), findsNothing);
+
+    // Tests have no SQLite, so the shared saved-shelters controller's load
+    // fails and re-notifies while the next page builds. That debug-only
+    // assertion is unrelated to ads; ignore just that message here.
+    void ignoreSharedLoadNoise() {
+      final original = FlutterError.onError;
+      FlutterError.onError = (details) {
+        if (details.exceptionAsString().contains('called during build')) {
+          return;
+        }
+        original?.call(details);
+      };
+      addTearDown(() => FlutterError.onError = original);
+    }
+
+    testWidgets('drill → readiness → family plan has no banner', (
+      tester,
+    ) async {
+      await mount(tester, const DrillScreen(), settle: false);
+      await go(tester, '행동요령 보기');
+      await go(tester, '평소에 비상배낭 준비하기');
+      expect(find.text('비상배낭 체크리스트'), findsOneWidget);
+      await go(tester, '가족 만남 장소');
+      expect(find.byType(FamilyScreen), findsOneWidget);
+      noBanner();
+    });
+
+    testWidgets('drill → saved shelters has no banner', (tester) async {
+      ignoreSharedLoadNoise();
+      await mount(tester, const DrillScreen(), settle: false);
+      await go(tester, '행동요령 보기');
+      await go(tester, '저장한 대피소 보기');
+      expect(find.byType(SavedSheltersScreen), findsOneWidget);
+      noBanner();
+    });
+
+    testWidgets('alert response → shelters → saved list has no banner', (
+      tester,
+    ) async {
+      ignoreSharedLoadNoise();
+      await mount(
+        tester,
+        CivilAlertScreen(notice: official(Duration.zero)),
+        settle: false,
+      );
+      await go(tester, '주변 대피소 보기');
+      expect(find.byType(SheltersScreen), findsOneWidget);
+      await go(tester, '오프라인 목록');
+      expect(find.byType(SavedSheltersScreen), findsOneWidget);
+      noBanner();
+    });
+
+    for (final path in [
+      ['저장한 대피소'],
+      ['가족 만남 장소'],
+      ['비상배낭 체크리스트', '가족 만남 장소'],
+    ]) {
+      testWidgets('offline hub → ${path.join(' → ')} has no banner', (
+        tester,
+      ) async {
+        await mount(tester, const OfflineHubScreen(), settle: false);
+        for (final label in path) {
+          await go(tester, label);
+        }
+        noBanner();
+      });
+    }
+
+    for (final (tab, button, page) in [
+      ('나의 준비', '가족 만남 장소', FamilyScreen),
+      ('대피소', '오프라인 목록', SavedSheltersScreen),
+    ]) {
+      testWidgets('$tab tab passes the ad on to $page', (tester) async {
+        ignoreSharedLoadNoise();
+        phone(tester);
+        final monitor = onlineMonitor();
+        addTearDown(monitor.dispose);
+        await tester.pumpWidget(SafeKoreaApp(monitor: monitor));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(tab).last);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await go(tester, button);
+        expect(find.byType(page), findsOneWidget);
+        expect(find.byType(CalmBannerAd), findsOneWidget);
+        expect(find.byKey(_adKey), findsOneWidget);
+      });
+    }
+
+    testWidgets('offline hides the banner and coming back reloads it', (
+      tester,
+    ) async {
+      final source = FakeSource();
+      CalmBannerAd.source = source;
+      phone(tester);
+      final monitor = onlineMonitor();
+      addTearDown(monitor.dispose);
+      await tester.pumpWidget(SafeKoreaApp(monitor: monitor));
+      await tester.pumpAndSettle();
+      expect(find.byKey(_adKey), findsOneWidget);
+      expect(source.calls, 1);
+      monitor.value = LinkStatus.offline;
+      await tester.pumpAndSettle();
+      expect(find.byType(CalmBannerAd), findsNothing);
+      monitor.value = LinkStatus.available;
+      await tester.pumpAndSettle();
+      expect(find.byKey(_adKey), findsOneWidget);
+      expect(source.calls, 2);
+    });
+  });
+
+  group('ad consent form', () {
+    testWidgets('emergency pages mark a quiet zone while mounted', (
+      tester,
+    ) async {
+      expect(AdQuietZone.active, false);
+      await mount(tester, const DrillScreen(), settle: false);
+      expect(AdQuietZone.active, true);
+      await tester.pumpWidget(const SizedBox());
+      expect(AdQuietZone.active, false);
+      await mount(tester, AlertPreviewOnboarding(onDone: () {}), settle: false);
+      expect(AdQuietZone.active, true);
+      await tester.pumpWidget(const SizedBox());
+      expect(AdQuietZone.active, false);
+    });
+
+    test('shows the form when required and nothing is on screen', () async {
+      final gateway = FakeConsent();
+      expect(
+        await collectAdConsent(gateway, emergencyVisible: () => false),
+        true,
+      );
+      expect(gateway.log, ['update', 'required?', 'load', 'show', 'ads?']);
+    });
+
+    test('skips the form while an emergency page is visible', () async {
+      final gateway = FakeConsent(allowed: false);
+      expect(
+        await collectAdConsent(gateway, emergencyVisible: () => true),
+        false,
+      );
+      expect(gateway.log, ['update', 'ads?']);
+    });
+
+    test('drops a form loaded just as an alert opened', () async {
+      var alert = false;
+      final gateway = FakeConsent(onLoad: () => alert = true);
+      await collectAdConsent(gateway, emergencyVisible: () => alert);
+      expect(gateway.log, ['update', 'required?', 'load', 'dispose', 'ads?']);
+    });
+
+    test('failures never throw and mean no ads', () async {
+      final gateway = FakeConsent(fail: true);
+      expect(
+        await collectAdConsent(gateway, emergencyVisible: () => false),
+        false,
+      );
+    });
+
+    testWidgets('ad privacy button appears only when Google requires it', (
+      tester,
+    ) async {
+      var opened = 0;
+      addTearDown(() {
+        AdPrivacyOptions.required.value = false;
+        AdPrivacyOptions.open = null;
+      });
+      AdPrivacyOptions.open = () async => opened++;
+      await mount(tester, const DataPermissionsScreen());
+      expect(find.text('광고 개인정보 설정'), findsNothing);
+      AdPrivacyOptions.required.value = true;
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('광고 개인정보 설정'));
+      await tester.tap(find.text('광고 개인정보 설정'));
+      await tester.pumpAndSettle();
+      expect(opened, 1);
+    });
+  });
+}
+
+ConnectionMonitor onlineMonitor() => ConnectionMonitor(
+  readLink: () async => true,
+  changes: const Stream<void>.empty(),
+  probe: () async => true,
+);
+
+class FakeConsent implements ConsentGateway {
+  FakeConsent({this.allowed = true, this.fail = false, this.onLoad});
+  final bool allowed, fail;
+  final void Function()? onLoad;
+  final log = <String>[];
+
+  void _step(String name) {
+    log.add(name);
+    if (fail) throw StateError('test consent failure');
+  }
+
+  @override
+  Future<void> requestUpdate() async => _step('update');
+  @override
+  Future<bool> formRequired() async {
+    _step('required?');
+    return true;
+  }
+
+  @override
+  Future<ConsentFormHandle?> loadForm() async {
+    _step('load');
+    onLoad?.call();
+    return _FakeForm(log);
+  }
+
+  @override
+  Future<bool> canRequestAds() async {
+    _step('ads?');
+    return allowed;
+  }
+}
+
+class _FakeForm implements ConsentFormHandle {
+  _FakeForm(this.log);
+  final List<String> log;
+  @override
+  Future<void> show() async => log.add('show');
+  @override
+  void dispose() => log.add('dispose');
 }
 
 class _OneBanner implements BannerAdSource {
