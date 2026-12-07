@@ -65,8 +65,9 @@ safeKor는 대피시설 확인과 비상시 이동 행동, 가족의 사전 약�
 Android 앱은 Flutter, 대피소 조회 API와 iPhone용 웹앱 호스팅은 Cloudflare Workers로 만들었습니다.
 개발 과정과 검증 기록은 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), 출시 점검 항목은 [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md)에 있습니다.
 
+레포를 받은 뒤 레포 루트에서 아래 명령을 실행합니다.
+
 ```sh
-cd /Users/gimtaehyeong/orca/safe-korea
 .tools/flutter/bin/flutter pub get
 .tools/flutter/bin/flutter devices
 ./scripts/run_app.sh emulator-5556
