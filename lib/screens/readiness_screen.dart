@@ -184,7 +184,9 @@ class _ReadinessScreenState extends State<ReadinessScreen> {
           subtitle: '첫 번째 장소 · 대체 장소',
           onTap: () => Navigator.push(
             context,
-            MaterialPageRoute<void>(builder: (_) => const FamilyScreen()),
+            MaterialPageRoute<void>(
+              builder: (_) => const FamilyScreen(showBanner: true),
+            ),
           ),
         ),
         const SizedBox(height: 24),

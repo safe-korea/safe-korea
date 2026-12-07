@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../services/local_store.dart';
+import '../widgets/calm_banner_ad.dart';
+import '../widgets/civil_alert_navigation.dart';
 import 'alert_preview_onboarding.dart';
 
 import 'home_screen.dart';
@@ -56,7 +58,7 @@ class _AppShellState extends State<AppShell> {
   void _select(int index) {
     setState(() {
       _pages[index] ??= switch (index) {
-        1 => const SheltersScreen(),
+        1 => const SheltersScreen(adsAllowed: true),
         2 => const GuidelinesScreen(),
         3 => const ReadinessScreen(),
         _ => _pages[0]!,
@@ -87,32 +89,67 @@ class _AppShellState extends State<AppShell> {
                 ],
               ),
             ),
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: _selected,
-              onDestinationSelected: _select,
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home),
-                  label: '홈',
+            bottomNavigationBar: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _EverydayBanner(
+                  tab: _selected,
+                  monitor: widget.monitor ?? ConnectionMonitor.instance,
                 ),
-                NavigationDestination(
-                  icon: Icon(Icons.near_me_outlined),
-                  selectedIcon: Icon(Icons.near_me),
-                  label: '대피소',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.menu_book_outlined),
-                  selectedIcon: Icon(Icons.menu_book),
-                  label: '행동강령',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.checklist_outlined),
-                  selectedIcon: Icon(Icons.checklist),
-                  label: '나의 준비',
+                NavigationBar(
+                  selectedIndex: _selected,
+                  onDestinationSelected: _select,
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home),
+                      label: '홈',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.near_me_outlined),
+                      selectedIcon: Icon(Icons.near_me),
+                      label: '대피소',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.menu_book_outlined),
+                      selectedIcon: Icon(Icons.menu_book),
+                      label: '행동강령',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.checklist_outlined),
+                      selectedIcon: Icon(Icons.checklist),
+                      label: '나의 준비',
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
         );
+}
+
+/// Banner above the tab bar on everyday tabs only. Hidden on the guidelines
+/// tab, while the connection is down (it reloads on return) and while a
+/// received alert is still recent.
+class _EverydayBanner extends StatelessWidget {
+  const _EverydayBanner({required this.tab, required this.monitor});
+  final int tab;
+  final ConnectionMonitor monitor;
+
+  /// Tabs that may show a banner: home, shelters, readiness. The guidelines
+  /// tab (2) is emergency guidance and never shows ads.
+  static const adTabs = {0, 1, 3};
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<LinkStatus>(
+    valueListenable: monitor,
+    builder: (context, status, _) => ValueListenableBuilder(
+      valueListenable: CivilAlertNavigation.recentOf(context),
+      builder: (context, recent, _) {
+        final show =
+            adTabs.contains(tab) && !status.needsOfflineTools && recent == null;
+        return show ? const CalmBannerAd() : const SizedBox.shrink();
+      },
+    ),
+  );
 }

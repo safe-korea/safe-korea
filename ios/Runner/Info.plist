@@ -10,6 +10,10 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<!-- Google sample iOS app ID: the iOS app never starts ads, but the bundled
+	     SDK refuses to launch without some app ID. Replace before iOS ads. -->
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-3940256099942544~1458002511</string>
 	<key>CFBundleDisplayName</key>
 	<string>safeKor</string>
 	<key>CFBundleExecutable</key>

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'screens/app_shell.dart';
+import 'services/ad_setup.dart';
 import 'services/system_civil_alert_link.dart';
 import 'widgets/civil_alert_navigation.dart';
 import 'services/civil_alert_ingress.dart';
@@ -37,6 +38,12 @@ void main() {
     // A platform failure must never prevent access to offline guidance.
     DrillNotifications.instance.initialize().catchError((Object _) {});
     SystemCivilAlertLink.shared.start().catchError((Object _) {});
+    // Ads start last and asynchronously; they never delay alerts or guidance.
+    startAds(
+      alertActive: () =>
+          CivilAlertIngress.shared.latestAccepted?.recentAt(DateTime.now()) ??
+          false,
+    );
   });
 }
 

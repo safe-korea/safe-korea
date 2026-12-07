@@ -6,10 +6,14 @@ import 'meeting_point_screen.dart';
 import 'meeting_share_screen.dart';
 import 'status_share_screen.dart';
 import '../services/meeting_share.dart';
+import '../widgets/calm_banner_ad.dart';
 
 class FamilyScreen extends StatefulWidget {
-  const FamilyScreen({super.key, this.store});
+  const FamilyScreen({super.key, this.store, this.showBanner = false});
   final LocalStore? store;
+
+  /// Only everyday entry points (home, readiness tab) turn the ad on.
+  final bool showBanner;
   @override
   State<FamilyScreen> createState() => _FamilyScreenState();
 }
@@ -303,11 +307,13 @@ class _FamilyScreenState extends State<FamilyScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: _loading
-          ? null
-          : SafeArea(
-              top: false,
-              child: Container(
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!_loading)
+              Container(
                 decoration: const BoxDecoration(
                   color: Colors.white,
                   border: Border(top: BorderSide(color: Color(0xFFDCE7E1))),
@@ -328,7 +334,10 @@ class _FamilyScreenState extends State<FamilyScreen> {
                   ),
                 ),
               ),
-            ),
+            if (widget.showBanner) const CalmBannerAd(),
+          ],
+        ),
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : PageBody(
