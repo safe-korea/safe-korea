@@ -26,6 +26,7 @@ Build a zero-cost, offline-first Flutter MVP for civilian air-raid preparedness 
 - Avoid collecting or uploading precise location or family data without clear opt-in.
 - Use only verified government sources for operational instructions and identify last update dates.
 - Avoid unnecessary dependencies, paid APIs, backend servers, analytics, and authentication in v0.1.
+- Exception (user decision, 2026-12-07): a single Google AdMob bottom banner (`google_mobile_ads`, `lib/widgets/calm_banner_ad.dart`) is allowed on everyday screens only — home, shelters, readiness, and the family plan / saved shelters pages when opened from those. Ads are forbidden on every emergency surface: alert response, drill, guidelines, after-arrival, alert guide, notification test, first-run alert preview, system alert link settings, full-screen maps, the offline hub, and any page reached from them; banners also hide while a received alert is recent. No interstitial, rewarded, or app-open ads. This exception does not allow other analytics or tracking SDKs; keep the privacy policy and Play data safety records in step with it.
 
 ## Architecture
 Flutter/Dart first. Organize UI under `lib/screens`, reusable widgets under `lib/widgets`, and offline content under `assets`. Add a Python backend only when a concrete server-side need arises.

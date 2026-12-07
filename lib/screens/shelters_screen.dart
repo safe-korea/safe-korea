@@ -34,7 +34,12 @@ class SheltersScreen extends StatefulWidget {
     this.savedShelters,
     this.regionService,
     this.monitor,
+    this.adsAllowed = false,
   });
+
+  /// True only for the everyday shelters tab. Pages opened from alert or
+  /// drill screens leave it false so the saved list they lead to has no ad.
+  final bool adsAllowed;
   final ShelterCatalog? catalog;
   final ConnectionMonitor? monitor;
   final LocationService? locationService;
@@ -405,7 +410,10 @@ class _SheltersScreenState extends State<SheltersScreen> {
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute<void>(
-                  builder: (_) => SavedSheltersScreen(controller: _saved),
+                  builder: (_) => SavedSheltersScreen(
+                    controller: _saved,
+                    showBanner: widget.adsAllowed,
+                  ),
                 ),
               ),
               icon: const Icon(Icons.bookmark_outline),

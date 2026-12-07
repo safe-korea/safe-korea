@@ -109,17 +109,20 @@ class HomeScreen extends StatelessWidget {
         _shortcut(
           icon: Icons.bookmark_outline,
           title: '저장한 대피소',
-          onTap: () => _open(context, const SavedSheltersScreen()),
+          onTap: () =>
+              _open(context, const SavedSheltersScreen(showBanner: true)),
         ),
         _shortcut(
           icon: Icons.people_outline,
           title: '가족 만남 장소',
-          onTap: () => _open(context, const FamilyScreen()),
+          onTap: () => _open(context, const FamilyScreen(showBanner: true)),
         ),
         _shortcut(
           icon: Icons.backpack_outlined,
           title: '비상배낭 체크리스트',
-          onTap: onReadiness ?? () => _open(context, const ReadinessScreen()),
+          onTap:
+              onReadiness ??
+              () => _open(context, const ReadinessScreen(adsAllowed: true)),
         ),
         const Text(
           '이 기기에 저장한 내용 · 인터넷 없이 확인',
@@ -130,7 +133,9 @@ class HomeScreen extends StatelessWidget {
           icon: Icons.near_me_outlined,
           title: '주변 대피시설',
           subtitle: '새 시설 조회·지도 · 인터넷 필요',
-          onTap: onShelters ?? () => _open(context, const SheltersScreen()),
+          onTap:
+              onShelters ??
+              () => _open(context, const SheltersScreen(adsAllowed: true)),
         ),
         const SizedBox(height: 20),
         const Text(

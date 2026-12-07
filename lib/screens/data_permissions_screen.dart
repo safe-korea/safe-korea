@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/calm_banner_ad.dart';
 import '../widgets/common.dart';
 import '../widgets/public_support_links.dart';
 
@@ -47,7 +48,7 @@ class DataPermissionsScreen extends StatelessWidget {
             Padding(
               padding: EdgeInsets.only(bottom: 16),
               child: Text(
-                '시설 조회 시 선택한 지역 코드와 IP가 설정된 데이터 서버(Cloudflare) 또는 정부 사이트에 전달됩니다. 데이터 서버는 지역 코드로 정부 자료를 조회하며 GPS·가족 정보를 받지 않습니다. 카카오·OpenStreetMap 지도와 로드뷰는 조회 범위·좌표·IP 등을 제공자에게 전달할 수 있습니다.\n\n가족 공유는 미리보기 후 선택한 외부 앱에 전달됩니다. 상대방에게 자동 전송하지 않습니다. 라디오·출처 링크를 열면 외부 서비스가 인터넷 연결을 처리합니다.\n\n앱 자체 계정·광고·분석 서버는 운영하지 않습니다. 외부 서비스의 정보 처리는 해당 제공자의 정책이 적용됩니다.',
+                '시설 조회 시 선택한 지역 코드와 IP가 설정된 데이터 서버(Cloudflare) 또는 정부 사이트에 전달됩니다. 데이터 서버는 지역 코드로 정부 자료를 조회하며 GPS·가족 정보를 받지 않습니다. 카카오·OpenStreetMap 지도와 로드뷰는 조회 범위·좌표·IP 등을 제공자에게 전달할 수 있습니다.\n\n가족 공유는 미리보기 후 선택한 외부 앱에 전달됩니다. 상대방에게 자동 전송하지 않습니다. 라디오·출처 링크를 열면 외부 서비스가 인터넷 연결을 처리합니다.\n\nAndroid 앱의 홈·대피소·나의 준비·가족 만남 장소·저장한 대피소 같은 평소 화면 하단에는 Google AdMob 배너 광고가 표시되며, Google이 광고 ID 등 기기 식별자를 광고 제공·측정에 사용합니다. 경보 대응·모의 훈련·행동강령·도착 후 안내·알림 테스트·시스템 경보 연결·지도 전체 화면에는 광고를 넣지 않고, 경보를 받은 직후에도 배너를 숨깁니다.\n\n앱 자체 계정·광고·분석 서버는 운영하지 않습니다. 외부 서비스의 정보 처리는 해당 제공자의 정책이 적용됩니다.',
               ),
             ),
           ],
@@ -63,11 +64,34 @@ class DataPermissionsScreen extends StatelessWidget {
             ),
           ],
         ),
+        _AdPrivacyButton(),
         SizedBox(height: 16),
         PublicSupportLinks(),
         SizedBox(height: 20),
         Text('현재 앱 동작 안내 · 2026-11-01', style: TextStyle(fontSize: 14)),
       ],
     ),
+  );
+}
+
+/// Shown only when Google's consent SDK says an ad privacy entry is required
+/// (for example in the EEA).
+class _AdPrivacyButton extends StatelessWidget {
+  const _AdPrivacyButton();
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: AdPrivacyOptions.required,
+    builder: (context, required, _) {
+      final open = AdPrivacyOptions.open;
+      if (!required || open == null) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: OutlinedButton.icon(
+          onPressed: () => open().catchError((Object _) {}),
+          icon: const Icon(Icons.privacy_tip_outlined),
+          label: const Text('광고 개인정보 설정'),
+        ),
+      );
+    },
   );
 }
