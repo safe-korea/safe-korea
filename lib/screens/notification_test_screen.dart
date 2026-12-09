@@ -1,3 +1,5 @@
+import '../widgets/calm_banner_ad.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -60,112 +62,114 @@ class _NotificationTestScreenState extends State<NotificationTestScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('테스트 알림')),
-    body: PageBody(
-      children: [
-        const PageIntro(
-          eyebrow: '훈련 / 테스트',
-          title: '경보 구분 연습',
-          subtitle: '직접 보내는 연습 알림 · 실제 경보 아님',
-        ),
-        const _Section('1 · 경보가 오면 대응 화면이 뜨는지 확인'),
-        const Text(
-          '5초 뒤 공습경보 테스트 알림과 사이렌이 옵니다. 앱 사용 중에는 바로 화면이 바뀌고, 앱 밖에서는 알림을 눌러 확인하세요. 아래 설정과 관계없이 사이렌이 포함돼요.',
-        ),
-        const SizedBox(height: 8),
-        FilledButton.icon(
-          onPressed: _busy ? null : () => _perform(responseTest: true),
-          icon: const Icon(Icons.campaign_outlined),
-          label: const Text('사이렌으로 대응 화면 테스트'),
-        ),
-        const SizedBox(height: 28),
-        const _Section('2 · 경보 종류별 알림 연습'),
-        DropdownButtonFormField<AlertKind>(
-          // Let the field grow with large system text instead of clipping.
-          isDense: false,
-          itemHeight: null,
-          initialValue: _kind,
-          isExpanded: true,
-          decoration: const InputDecoration(labelText: '연습할 경보'),
-          items: [
-            for (final kind in AlertKind.values)
-              DropdownMenuItem(value: kind, child: Text(kind.label)),
-          ],
-          onChanged: _busy
-              ? null
-              : (kind) => setState(() {
-                  _kind = kind!;
-                  _sound = false;
-                }),
-        ),
-        const SizedBox(height: 12),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(_kind.hasSiren ? '사이렌 켜기' : '음성 안내 켜기'),
-          subtitle: Text(
-            _kind.hasSiren ? '8초 훈련용 합성음' : '훈련용 합성 음성 · 정부 방송 아님',
+  Widget build(BuildContext context) => AdQuietZone(
+    child: Scaffold(
+      appBar: AppBar(title: const Text('테스트 알림')),
+      body: PageBody(
+        children: [
+          const PageIntro(
+            eyebrow: '훈련 / 테스트',
+            title: '경보 구분 연습',
+            subtitle: '직접 보내는 연습 알림 · 실제 경보 아님',
           ),
-          value: _sound,
-          onChanged: _busy ? null : (value) => setState(() => _sound = value),
-        ),
-        if (defaultTargetPlatform == TargetPlatform.android)
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('진동 켜기'),
-            value: _vibration,
+          const _Section('1 · 경보가 오면 대응 화면이 뜨는지 확인'),
+          const Text(
+            '5초 뒤 공습경보 테스트 알림과 사이렌이 옵니다. 앱 사용 중에는 바로 화면이 바뀌고, 앱 밖에서는 알림을 눌러 확인하세요. 아래 설정과 관계없이 사이렌이 포함돼요.',
+          ),
+          const SizedBox(height: 8),
+          FilledButton.icon(
+            onPressed: _busy ? null : () => _perform(responseTest: true),
+            icon: const Icon(Icons.campaign_outlined),
+            label: const Text('사이렌으로 대응 화면 테스트'),
+          ),
+          const SizedBox(height: 28),
+          const _Section('2 · 경보 종류별 알림 연습'),
+          DropdownButtonFormField<AlertKind>(
+            // Let the field grow with large system text instead of clipping.
+            isDense: false,
+            itemHeight: null,
+            initialValue: _kind,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: '연습할 경보'),
+            items: [
+              for (final kind in AlertKind.values)
+                DropdownMenuItem(value: kind, child: Text(kind.label)),
+            ],
             onChanged: _busy
                 ? null
-                : (value) => setState(() => _vibration = value),
+                : (kind) => setState(() {
+                    _kind = kind!;
+                    _sound = false;
+                  }),
           ),
-        const SizedBox(height: 12),
-        const Text('소리는 기기의 무음·집중 모드 설정을 따릅니다.'),
-        const SizedBox(height: 20),
-        OutlinedButton.icon(
-          onPressed: _busy ? null : () => _perform(),
-          icon: const Icon(Icons.notifications_outlined),
-          label: Text(_busy ? '처리 중…' : '이 설정으로 알림 보내기'),
-        ),
-        const SizedBox(height: 8),
-        TextButton(
-          onPressed: _busy ? null : () => _perform(cancel: true),
-          child: const Text('알림 지우기'),
-        ),
-        TextButton(
-          onPressed: _busy
-              ? null
-              : () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => DrillScreen(kind: _kind),
+          const SizedBox(height: 12),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(_kind.hasSiren ? '사이렌 켜기' : '음성 안내 켜기'),
+            subtitle: Text(
+              _kind.hasSiren ? '8초 훈련용 합성음' : '훈련용 합성 음성 · 정부 방송 아님',
+            ),
+            value: _sound,
+            onChanged: _busy ? null : (value) => setState(() => _sound = value),
+          ),
+          if (defaultTargetPlatform == TargetPlatform.android)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('진동 켜기'),
+              value: _vibration,
+              onChanged: _busy
+                  ? null
+                  : (value) => setState(() => _vibration = value),
+            ),
+          const SizedBox(height: 12),
+          const Text('소리는 기기의 무음·집중 모드 설정을 따릅니다.'),
+          const SizedBox(height: 20),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : () => _perform(),
+            icon: const Icon(Icons.notifications_outlined),
+            label: Text(_busy ? '처리 중…' : '이 설정으로 알림 보내기'),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: _busy ? null : () => _perform(cancel: true),
+            child: const Text('알림 지우기'),
+          ),
+          TextButton(
+            onPressed: _busy
+                ? null
+                : () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => DrillScreen(kind: _kind),
+                    ),
                   ),
-                ),
-          child: const Text('소리 없이 행동 연습'),
-        ),
-        if (_status != null) ...[
-          const SizedBox(height: 16),
-          Semantics(liveRegion: true, child: Notice(_status!)),
-        ],
-        const SizedBox(height: 16),
-        ExpansionTile(
-          title: const Text('소리 안내 자세히'),
-          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-          childrenPadding: const EdgeInsets.only(bottom: 16),
-          children: [
-            Text(_kind.signal),
-            const SizedBox(height: 8),
-            const Text(
-              '공습·핵 경보는 같은 사이렌입니다. 종류는 문자·방송으로 확인하세요.',
-              style: TextStyle(fontSize: 14),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              '테스트 소리는 실제 신호의 일부를 재현한 합성음입니다.',
-              style: TextStyle(fontSize: 14),
-            ),
+            child: const Text('소리 없이 행동 연습'),
+          ),
+          if (_status != null) ...[
+            const SizedBox(height: 16),
+            Semantics(liveRegion: true, child: Notice(_status!)),
           ],
-        ),
-      ],
+          const SizedBox(height: 16),
+          ExpansionTile(
+            title: const Text('소리 안내 자세히'),
+            expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+            childrenPadding: const EdgeInsets.only(bottom: 16),
+            children: [
+              Text(_kind.signal),
+              const SizedBox(height: 8),
+              const Text(
+                '공습·핵 경보는 같은 사이렌입니다. 종류는 문자·방송으로 확인하세요.',
+                style: TextStyle(fontSize: 14),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                '테스트 소리는 실제 신호의 일부를 재현한 합성음입니다.',
+                style: TextStyle(fontSize: 14),
+              ),
+            ],
+          ),
+        ],
+      ),
     ),
   );
 }

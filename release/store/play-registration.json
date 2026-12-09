@@ -4,7 +4,8 @@
   "defaultLanguage": "ko-KR",
   "appType": "APPLICATION",
   "pricing": "FREE",
-  "containsAds": false,
+  "containsAds": true,
+  "adsNote": "From build 8 (1.0.0+8, PR #61): Google AdMob bottom banner on everyday screens only (home, shelters, readiness, family plan, saved shelters). No ads on alert response, drill, guidelines, after-arrival, alert guide, notification test, first-run alert preview, system alert link settings or full-screen map. Console 'Contains ads' must be set to Yes before submitting build 8; earlier submitted builds had no ads.",
   "requiresLogin": false,
   "contactEmail": "taetaeg@gmail.com",
   "privacyPolicy": "https://safe-korea-shelter-api.trovapp.workers.dev/privacy",
@@ -170,7 +171,8 @@
     }
   },
   "productionStatus": "inactive",
-  "usesAdvertisingId": false,
+  "usesAdvertisingId": true,
+  "advertisingIdNote": "From build 8: Google Mobile Ads SDK merges com.google.android.gms.permission.AD_ID and ACCESS_ADSERVICES_AD_ID/ATTRIBUTION/TOPICS. Advertising ID declaration: Yes, purposes Advertising or marketing, Analytics, Fraud prevention. Must be updated in Console before submitting build 8.",
   "classificationReview": {
     "requestedPosition": "non_medical_civilian_evacuation_utility",
     "status": "submission3_current_v4_release_and_declarations_approved",

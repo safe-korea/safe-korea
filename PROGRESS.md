@@ -1050,3 +1050,10 @@ Android API 36에서도 공식 서울시청 공개 사진 매칭/표시와 공�
 - 원인: 국민안전24 `facilityDataList.do`가 `totalCnt`를 실제 시설 수의 정확히 2배로 응답(종로 214/107, 송파 248/124, 부산 중구 102/51, 분당 264/132, 제주시 656/328). 부산 중구 전체 페이지 확인 결과 102행이 고유 51곳의 중복이며 `mapList` 51곳과 일치. Worker의 `totalCnt == mapList` 검사가 전부 거부. IP 차단·데이터센터 문제 아님(LAX 미리보기 Worker에서 원천 200).
 - 수정: 건수가 같거나, 정확히 2배이면서 `mapList`에 중복 시설번호가 없을 때만 통과. 공식 건수는 고유 시설 수. 모자란 목록은 계속 거부. 앱 직접 조회 파서도 같은 규칙.
 - 검증: Worker 테스트 64, `tsc`, `flutter analyze`, `flutter test` 220 통과. 운영 Worker `81b68ea8-94a6-4f99-8d2a-d560bcd0c046` 배포 후 5개 지역 정상, 에뮬레이터 앱 송파구 124곳 표시.
+
+## 2026-12-07 — 코드8 Shorebird 릴리스(애드몹 배너 #61 포함)
+- 기준: main `fd0d2d6`(#61 애드몹 배너), `pubspec.yaml` 1.0.0+8. 서명 설정은 원본 폴더의 `android/key.properties`를 작업 폴더에 복사해 쓰고(gitignore 대상 확인) 빌드 후 삭제.
+- 명령(사용자가 직접 실행): `shorebird release android -- --dart-define-from-file=<원본>/config/kakao.local.json --dart-define-from-file=<원본>/config/api.production.json`. 설정 파일은 원본 폴더 경로로 지정, 복사하지 않음. Shorebird 1.0.0+8 릴리스 게시.
+- AAB: `build/app/outputs/bundle/release/app-release.aab`, 75,047,345바이트(75.0MB), SHA-256 `7ace96efbd79676297813b3071944b5d525d148d0471b8bf9cdcf5cb9b3793f7`.
+- 확인: 매니페스트 versionCode 8·versionName 1.0.0, `android:debuggable` 없음(릴리스 기본 false), `com.google.android.gms.ads.APPLICATION_ID` = `ca-app-pub-6307966376021704~8414489596`, `com.google.android.gms.permission.AD_ID` 권한 포함(AdMob SDK 병합). `jarsigner -verify` → `jar verified.`, 서명자 `CN=safeKor, OU=SAFE KOREA, O=safeKor, C=KR`, 인증서 SHA-256 지문이 코드7 AAB와 같음(업로드 키).
+- AD_ID 권한이 들어가므로 Play Console 광고 ID 신고·데이터 보안 항목이 광고 사용과 맞는지 업로드 전 확인 필요. Play 업로드는 별도(매니저).

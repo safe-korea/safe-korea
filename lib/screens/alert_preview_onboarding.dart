@@ -1,3 +1,5 @@
+import '../widgets/calm_banner_ad.dart';
+
 import 'package:flutter/material.dart';
 
 import '../models/alert_guidance.dart';
@@ -31,78 +33,80 @@ class AlertPreviewOnboarding extends StatelessWidget {
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(onPressed: onDone, child: const Text('건너뛰기')),
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              children: [
-                Text(
-                  '공습경보가 울리면\n이 화면이 열려요',
-                  // Large titles broke mid-word at 200%; body text still scales.
-                  textScaler: MediaQuery.textScalerOf(context)
-                      .clamp(maxScaleFactor: 1.4),
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  '휴대전화에 민방공 재난문자가 오면 safeKor가 지금 할 행동과 대피소를 바로 보여줘요.',
-                ),
-                const SizedBox(height: 16),
-                Semantics(
-                  label: '예시 화면: 공습경보 대응 화면 미리보기. 실제 경보 아님',
-                  child: ExcludeSemantics(
-                    child: Center(child: _PhonePreview(notice: example())),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  '‘휴대전화 경보 연결’을 켜야 동작해요. 다른 앱을 쓰는 중에는 알림을 눌러 들어와요. 정부 경보를 대신 받는 앱은 아니며, 재난문자·정부 방송이 우선이에요.',
-                  style: TextStyle(fontSize: 14, color: AppPalette.muted),
-                ),
-              ],
+  Widget build(BuildContext context) => AdQuietZone(
+    child: Scaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(onPressed: onDone, child: const Text('건너뛰기')),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppPalette.alert,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                children: [
+                  Text(
+                    '공습경보가 울리면\n이 화면이 열려요',
+                    // Large titles broke mid-word at 200%; body text still scales.
+                    textScaler: MediaQuery.textScalerOf(context)
+                        .clamp(maxScaleFactor: 1.4),
+                    style: const TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                  onPressed: () {
-                    // Open settings first; finishing replaces this screen.
-                    _push(context, const SystemCivilAlertSettingsScreen());
-                    onDone();
-                  },
-                  icon: const Icon(Icons.notifications_active_outlined),
-                  label: const Text('휴대전화 경보 연결하기'),
-                ),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: () =>
-                      _push(context, CivilAlertScreen(notice: example())),
-                  icon: const Icon(Icons.touch_app_outlined),
-                  label: const Text('소리 없이 직접 눌러 보기'),
-                ),
-                TextButton(onPressed: onDone, child: const Text('나중에 할게요')),
-              ],
+                  const SizedBox(height: 8),
+                  const Text(
+                    '휴대전화에 민방공 재난문자가 오면 safeKor가 지금 할 행동과 대피소를 바로 보여줘요.',
+                  ),
+                  const SizedBox(height: 16),
+                  Semantics(
+                    label: '예시 화면: 공습경보 대응 화면 미리보기. 실제 경보 아님',
+                    child: ExcludeSemantics(
+                      child: Center(child: _PhonePreview(notice: example())),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    '‘휴대전화 경보 연결’을 켜야 동작해요. 다른 앱을 쓰는 중에는 알림을 눌러 들어와요. 정부 경보를 대신 받는 앱은 아니며, 재난문자·정부 방송이 우선이에요.',
+                    style: TextStyle(fontSize: 14, color: AppPalette.muted),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppPalette.alert,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    onPressed: () {
+                      // Open settings first; finishing replaces this screen.
+                      _push(context, const SystemCivilAlertSettingsScreen());
+                      onDone();
+                    },
+                    icon: const Icon(Icons.notifications_active_outlined),
+                    label: const Text('휴대전화 경보 연결하기'),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () =>
+                        _push(context, CivilAlertScreen(notice: example())),
+                    icon: const Icon(Icons.touch_app_outlined),
+                    label: const Text('소리 없이 직접 눌러 보기'),
+                  ),
+                  TextButton(onPressed: onDone, child: const Text('나중에 할게요')),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );

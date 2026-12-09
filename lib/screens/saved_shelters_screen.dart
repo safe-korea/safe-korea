@@ -15,10 +15,12 @@ import '../widgets/shelter_street_view_button.dart';
 import '../widgets/shelter_map.dart';
 import 'shelters_screen.dart';
 import 'shelter_record_screen.dart';
+import '../widgets/calm_banner_ad.dart';
 
 class SavedSheltersScreen extends StatefulWidget {
   const SavedSheltersScreen({
     super.key,
+    this.showBanner = false,
     this.controller,
     this.repository,
     this.monitor,
@@ -26,6 +28,10 @@ class SavedSheltersScreen extends StatefulWidget {
   final ShelterRepository? repository;
   final ConnectionMonitor? monitor;
   final SavedSheltersController? controller;
+
+  /// Only everyday entry points (home, shelters tab) turn the ad on; the
+  /// drill and alert response screens open this page without it.
+  final bool showBanner;
   @override
   State<SavedSheltersScreen> createState() => _SavedSheltersScreenState();
 }
@@ -92,6 +98,9 @@ class _SavedSheltersScreenState extends State<SavedSheltersScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('저장한 대피소')),
+    bottomNavigationBar: widget.showBanner
+        ? const SafeArea(top: false, child: CalmBannerAd())
+        : null,
     body: ListenableBuilder(
       listenable: _controller,
       builder: (context, _) {
@@ -135,7 +144,10 @@ class _SavedSheltersScreenState extends State<SavedSheltersScreen> {
                 onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute<void>(
-                    builder: (_) => SheltersScreen(savedShelters: _controller),
+                    builder: (_) => SheltersScreen(
+                      savedShelters: _controller,
+                      adsAllowed: widget.showBanner,
+                    ),
                   ),
                 ),
                 icon: const Icon(Icons.search),

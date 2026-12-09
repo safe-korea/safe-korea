@@ -1,3 +1,19 @@
+<div align="center">
+
+<img src="release/branding/icon-play-512.png" alt="safeKor 앱 아이콘" width="96">
+
+<h2>safeKor</h2>
+
+<p>주변 대피소 확인부터 오프라인 행동요령, 가족 만남 계획까지. 평소에 준비하세요.</p>
+
+<a href="https://play.google.com/store/apps/details?id=kr.safekor.app"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/ko_badge_web_generic.png" alt="Google Play에서 다운로드" height="80"></a>
+
+<p><sub>Android 무료 · 회원가입 없음 · 아이폰은 <a href="https://safe-korea-shelter-api.trovapp.workers.dev/intro/">웹앱</a>으로 이용</sub></p>
+
+</div>
+
+---
+
 # SAFE KOREA MVP
 
 대한민국 시민을 위한 한국어 오프라인 비상 대비 Flutter MVP입니다. **정부기관 앱이 아닌 민간 대피 대비 앱입니다.** Android에는 사용자가 동의한 시스템 민방공 알림 연결 실험 기능을 추가했습니다. iPhone Apple Web Push와 Oracle 정부 API 정상 조회·Cloudflare 서명 전송을 검증했습니다. 분류·지연·실제 기기 전달 검증이 남아 실제 경보 발송은 비활성입니다. 실기기 재난문자 연계 검증도 남아 있습니다. 모의 화면에는 항상 `훈련 / 테스트`가 표시됩니다.
@@ -275,7 +291,8 @@ UX/UI 시각 검토: 대피소 화면은 지도 열기를 주 동작으로 먼�
 
 - 유료 노출은 카드 첫 부분에 `광고`, 구매 수수료가 있는 링크는 `제휴 링크 · 구매 시 수수료 발생 가능`을 표시하는 설계.
 - 경보/대피/행동요령/지도 위에는 광고를 삽입하지 않으며, 핵심 기능 접근이나 대피소 정렬에 결제·광고 시청 조건을 두지 않음.
-- 사용자 위치, 가족 약속, 경보 이용 기록을 광고 타기팅에 사용하지 않음. 현재 광고 SDK·추적·외부 상품 요청은 없음.
+- 사용자 위치, 가족 약속, 경보 이용 기록을 광고 타기팅에 사용하지 않음. 외부 상품 요청과 운영자 추적은 없음.
+- Android 빌드 8(1.0.0+8)부터 Google AdMob 배너 광고 SDK(`google_mobile_ads`)가 들어감: 홈·대피소·나의 준비와 거기서 연 가족 만남 장소·저장한 대피소의 하단 배너 1개만 표시하고, 경보 대응·훈련·행동강령·지도 전체 화면 등 긴급 화면과 최근 경보 수신 중에는 표시하지 않음. Google이 광고 ID 등 기기 식별자를 광고 제공·측정에 사용함(2026-12-07 사용자 결정, `AGENTS.md` 예외 참조). iPhone PWA에는 광고 없음.
 - 실제 연동 전 할 일: 제휴 판매처/조건 선정, 상품·가격·재고·배송·반품 정보 검증, 광고/수수료 표시와 외부 이동 UX 검토. 위장된 정부 추천, 근거 없는 보호 성능/안전 보장 표현은 사용하지 않음.
 
 ### 출시 전 점검 (2026-11-01)
